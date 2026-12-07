@@ -7,7 +7,7 @@ using UnityEngine;
 /// Все ссылки кэшируются в Awake, буферы поиска создаются один раз.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
-public class WatchmanAI : MonoBehaviour
+public class WatchmanAI : MonoBehaviour, INoiseListener
 {
     public enum WatchmanState
     {
@@ -51,6 +51,7 @@ public class WatchmanAI : MonoBehaviour
     private Rigidbody2D _rb;
     private PlayerController _playerController;
     private Rigidbody2D _playerRb;
+    private EnemyVision _enemyVision;
     private int _playerLayerMask;
     private ContactFilter2D _hearingFilter;
 
@@ -73,6 +74,7 @@ public class WatchmanAI : MonoBehaviour
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
+        _enemyVision = GetComponent<EnemyVision>();
 
         if (player != null)
         {
@@ -123,12 +125,29 @@ public class WatchmanAI : MonoBehaviour
 
         UpdateFacingDirection();
         CheckCatchDistance();
-        CheckHearing();
 
-        bool canSeePlayer = IsPlayerInSight();
-        if (canSeePlayer && currentState != WatchmanState.Chase)
+        // Слух. Если в сцене есть NoiseSystem, шум приходит через INoiseListener
+        // (OnNoiseHeard). Старый прямой расчёт остаётся фолбэком для сцен,
+        // где NoiseSystem ещё не добавлен — постепенная миграция по §6.4.
+        if (NoiseSystem.Instance == null)
         {
-            StartChase();
+            CheckHearing();
+        }
+
+        // Зрение. С EnemyVision решение принимает шкала обнаружения:
+        // в Chase враг переводится только когда DetectionMeter заполнен.
+        bool canSeePlayer;
+        if (_enemyVision != null)
+        {
+            canSeePlayer = _enemyVision.CanSeePlayerNow;
+        }
+        else
+        {
+            canSeePlayer = IsPlayerInSight();
+            if (canSeePlayer && currentState != WatchmanState.Chase)
+            {
+                StartChase();
+            }
         }
 
         if (_isExecutingAction)
@@ -590,6 +609,111 @@ public class WatchmanAI : MonoBehaviour
     {
         currentState = WatchmanState.Search;
         CalculateRealRandomSearchPlan();
+    }
+
+    // ================= ВНЕШНИЕ СИСТЕМЫ (шум, зрение, укрытия) =================
+
+    /// <summary>
+    /// Текущее направление взгляда. Читает EnemyVision и HideSpot.
+    /// </summary>
+    public Vector2 FacingDirection => _facingDirection;
+
+    /// <summary>
+    /// Иммунитет после спавна: зрение не должно ловить игрока в первый кадр.
+    /// </summary>
+    public bool IsSpawnImmune => _spawnImmunityTimer > 0f;
+
+    /// <summary>
+    /// INoiseListener: импульс от NoiseSystem. Радиус и ослабление стенами
+    /// уже посчитаны там, здесь только реакция AI.
+    /// </summary>
+    public void OnNoiseHeard(in NoiseEvent noise)
+    {
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Gameplay)
+        {
+            return;
+        }
+
+        // Игрок в укрытии не шумит, а шум приманки/двери обрабатывается как есть.
+        if (_playerController != null && _playerController.IsHidden)
+        {
+            return;
+        }
+
+        if (currentState == WatchmanState.Chase || currentState == WatchmanState.Search)
+        {
+            return;
+        }
+
+        _lastKnownPlayerPosition = noise.Position;
+        _facingDirection = ((Vector2)noise.Position - (Vector2)transform.position).normalized;
+        currentState = WatchmanState.Investigate;
+    }
+
+    /// <summary>
+    /// EnemyVision сообщает, что шкала обнаружения заполнена.
+    /// </summary>
+    public void NotifySighted(Vector3 playerPosition)
+    {
+        _lastKnownPlayerPosition = playerPosition;
+        _facingDirection = ((Vector2)playerPosition - (Vector2)transform.position).normalized;
+
+        if (currentState != WatchmanState.Chase)
+        {
+            StartChase();
+        }
+    }
+
+    /// <summary>
+    /// Идти проверять точку (скомпрометированное укрытие, шум).
+    /// В отличие от простого обновления lastKnown, принудительно переводит
+    /// врага в Investigate — иначе после потери игрока он уйдёт в Search.
+    /// </summary>
+    public void InvestigatePoint(Vector3 position)
+    {
+        _lastKnownPlayerPosition = position;
+        currentState = WatchmanState.Investigate;
+    }
+
+    /// <summary>
+    /// Игрок окончательно потерян (шкала обнаружения упала до нуля).
+    /// </summary>
+    public void NotifyLostPlayer()
+    {
+        if (currentState == WatchmanState.Chase)
+        {
+            StartSearch();
+        }
+    }
+
+    /// <summary>
+    /// Видит ли враг конкретную точку: дистанция, полуплоскость 180°
+    /// и отсутствие стен между точками.
+    /// </summary>
+    public bool CanSeePoint(Vector2 point)
+    {
+        Vector2 delta = point - (Vector2)transform.position;
+        float distance = delta.magnitude;
+
+        if (distance > sightDistance)
+        {
+            return false;
+        }
+
+        if (distance <= 0.01f)
+        {
+            return true;
+        }
+
+        Vector2 direction = delta / distance;
+
+        if (Vector2.Dot(_facingDirection, direction) < 0f)
+        {
+            return false;
+        }
+
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, direction, distance, obstacleLayer);
+        return hit.collider == null;
     }
 
     private void OnDrawGizmosSelected()

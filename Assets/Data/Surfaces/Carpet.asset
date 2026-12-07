@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bd3a3ad746e094a8c8ce220486c2fb, type: 3}
+  m_Name: Carpet
+  m_EditorClassIdentifier: Assembly-CSharp::SurfaceProfile
+  surfaceType: 0
+  quietRadius: 1.5
+  loudRadius: 4
+  creakChance: 0
+  creakRadius: 0
+  creakCooldown: 2
+  speedMultiplier: 1
+  acceleration: 60
+  slippery: 0

@@ -44,7 +44,7 @@ public class CurfewSceneFixer : EditorWindow
             }
 
             // 2. Расширяем триггеры лестниц
-            foreach (var col in Object.FindObjectsByType<BoxCollider2D>(FindObjectsSortMode.None))
+            foreach (var col in Object.FindObjectsByType<BoxCollider2D>(FindObjectsInactive.Exclude))
             {
                 if (col.isTrigger && (col.gameObject.name.Contains("Trigger_") || col.gameObject.name.Contains("Stair") || col.gameObject.name.Contains("Transition")))
                 {
