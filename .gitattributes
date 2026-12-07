@@ -1,0 +1,27 @@
+# Нормализация окончаний строк: в репозитории всегда LF.
+* text=auto eol=lf
+
+# Явно текстовые форматы Unity (YAML) — LF и корректный diff.
+*.cs        text eol=lf
+*.unity     text eol=lf
+*.prefab    text eol=lf
+*.asset     text eol=lf
+*.mat       text eol=lf
+*.meta      text eol=lf
+*.json      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.shader    text eol=lf
+*.hlsl      text eol=lf
+*.cginc     text eol=lf
+
+# Бинарные файлы — не трогать и не сливать как текст.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.psd       binary
+*.ttf       binary
+*.otf       binary
+*.wav       binary
+*.mp3       binary
+*.ogg       binary

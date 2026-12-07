@@ -1,0 +1,52 @@
+# ============================================================
+# CURFEW — Unity .gitignore
+# ============================================================
+
+# --- Unity generated / service folders ----------------------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]ackups/
+
+# --- IDE / editor files -------------------------------------
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# --- OS junk ------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Unity crash / temporary files --------------------------
+sysinfo.txt
+*.stackdump
+crashlytics-build.properties
+/[Aa]ssets/[Aa]ssetStoreTools*
+/[Aa]ssets/[Pp]lugins/[Ee]ditor/JetBrains*
+
+# --- Build / packaging artifacts ----------------------------
+*.apk
+*.aab
+*.unitypackage
+
+# --- Unity meta exceptions ----------------------------------
+# Meta files MUST be tracked for every Asset, so do not ignore *.meta.
+!/[Aa]ssets/**/*.meta

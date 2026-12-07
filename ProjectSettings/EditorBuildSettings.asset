@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Scene0F1.unity
+    guid: fe0f2f9eb6e3c9a44a919865fae7c1fb
+  - enabled: 1
+    path: Assets/Scenes/Scene1F2.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Scene2F3.unity
+    guid: 86e56dbc7b58277448a6ce46761eec4a
+  - enabled: 1
+    path: Assets/Scenes/Scene3F4.unity
+    guid: 3ad5539cd408af649903ebc227b8f6ce
+  - enabled: 1
+    path: Assets/Scenes/Scene4F5.unity
+    guid: dd61928e59218e443a79b2ca4b957a13
+  - enabled: 1
+    path: Assets/Scenes/Scene01WomanShower.unity
+    guid: 6ca8a3899ef360346ae9b4e47715cb12
+  - enabled: 1
+    path: Assets/Scenes/Scene02ManShower.unity
+    guid: d616cb63c3087ad409f69aef9b0a3c9d
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
